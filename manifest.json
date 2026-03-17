@@ -1,0 +1,23 @@
+﻿{
+  "name": "IHK Doku Wizard",
+  "short_name": "IHK Doku",
+  "description": "Offline IHK-Projektdokumentation mit Bausteinen und Export.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f0e8",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "icons/maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
+

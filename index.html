@@ -1,0 +1,223 @@
+﻿<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>IHK Doku Wizard</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="brand">
+      <img src="icons/icon.svg" alt="IHK Doku Wizard" />
+      <div>
+        <h1>IHK Doku Wizard</h1>
+        <span>Offline-First Projektdokumentation</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="small" id="page-estimate">0 Zeichen · ~0 Seiten</div>
+      <div class="small" id="save-status">Nicht gespeichert</div>
+      <button id="save-now" class="ghost">Speichern</button>
+      <button id="open-backups" class="ghost">Backups</button>
+      <button id="toggle-theme" class="ghost">Theme</button>
+      <button id="open-settings" class="ghost">Einstellungen</button>
+      <button id="export-pdf" class="primary">PDF Export</button>
+      <button id="export-docx">DOCX Export</button>
+      <button id="export-json">JSON Export</button>
+      <button id="import-json">JSON Import</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <section class="card">
+        <h2>Projekt Setup</h2>
+        <div class="field">
+          <label for="project-title">Projekttitel</label>
+          <input id="project-title" type="text" placeholder="z. B. Einführung Monitoring" />
+        </div>
+        <div class="field">
+          <label for="project-company">Betrieb (Firma)</label>
+          <input id="project-company" type="text" placeholder="z. B. Muster GmbH" />
+        </div>
+        <div class="field">
+          <label for="project-department">Abteilung/Team</label>
+          <input id="project-department" type="text" placeholder="z. B. IT-Service" />
+        </div>
+        <div class="field">
+          <label for="project-contact">Ansprechpartner/Betreuer</label>
+          <input id="project-contact" type="text" placeholder="z. B. Max Mustermann" />
+        </div>
+        <div class="field">
+          <label for="project-context">Projektumfeld (kurz)</label>
+          <input id="project-context" type="text" placeholder="z. B. Rechenzentrum, 2 Standorte" />
+        </div>
+        <div class="field">
+          <label for="project-period">Zeitraum</label>
+          <input id="project-period" type="text" placeholder="z. B. 01.03.2026 – 30.04.2026" />
+        </div>
+        <div class="field">
+          <label for="project-region">IHK Region (optional)</label>
+          <input id="project-region" type="text" placeholder="z. B. IHK München" />
+        </div>
+        <div class="field">
+          <label for="project-profession">Beruf</label>
+          <select id="project-profession">
+            <option value="fisi">Fachinformatiker/in Systemintegration (FiSi)</option>
+            <option value="fiae">Fachinformatiker/in Anwendungsentwicklung (FiAe)</option>
+            <option value="fidpa">Fachinformatiker/in Daten- und Prozessanalyse (FiDPA)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="project-hours">Zielstunden (IHK)</label>
+          <input id="project-hours" type="number" min="1" value="80" />
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Leitfaden</h2>
+        <div class="small">Der Guided Mode fuehrt dich Frage fuer Frage durch eine IHK-typische Doku, inkl. Vorlagen, Checklisten und Beispielen.</div>
+        <ol class="guide-list">
+          <li>Links: Projekt-Setup ausfuellen (Pflicht: Titel, Betrieb, Zeitraum, Beruf).</li>
+          <li>Dann oben im Leitfaden auf "Weiter" klicken und jede Leitfrage beantworten.</li>
+          <li>Bei Unsicherheit: "Vorlage einsetzen" und "Beispiele an" nutzen.</li>
+          <li>Zum Schluss: Vorschau lesen, anonymisieren, PDF/DOCX exportieren.</li>
+        </ol>
+        <button id="restart-wizard" class="ghost" type="button">Leitfaden neu starten</button>
+      </section>
+
+      <section class="card">
+        <h2>Bausteine</h2>
+        <div class="progress">
+          <span id="progress-bar" style="width: 0%"></span>
+        </div>
+        <div class="small" id="progress-text">0 von 0 Pflichtfeldern ausgefüllt</div>
+        <div class="block-list" id="block-list"></div>
+      </section>
+
+      <section class="card">
+        <h2>Checks</h2>
+        <div class="tip-box" id="missing-list">Alles vollständig</div>
+      </section>
+    </aside>
+
+    <section class="content">
+      <div class="content-header">
+        <div>
+          <h2 id="block-title">Baustein</h2>
+          <div class="small" id="block-subtitle"></div>
+        </div>
+        <div class="section-actions">
+          <button id="toggle-example" class="ghost">Beispiel einblenden</button>
+          <button id="add-attachment" class="ghost">Bild hinzufügen</button>
+        </div>
+      </div>
+
+      <div class="card wizard" id="wizard-card">
+        <div class="wizard-header">
+          <div>
+            <h2>Interaktiver Leitfaden</h2>
+            <div class="small" id="wizard-step">Schritt 1/1</div>
+          </div>
+          <button id="toggle-guided" class="ghost">Guided Mode: Aus</button>
+        </div>
+        <div class="wizard-title" id="wizard-title"></div>
+        <div class="small" id="wizard-desc"></div>
+        <div class="tip-box" id="wizard-hint"></div>
+        <div id="wizard-body"></div>
+        <div class="wizard-actions">
+          <button id="wizard-prev" class="ghost">Zurueck</button>
+          <button id="wizard-next" class="primary">Weiter</button>
+        </div>
+      </div>
+
+      <div class="card" id="block-form"></div>
+
+      <div class="ai-box" id="ai-box">
+        <strong>KI-Tipps</strong>
+        <div class="small" id="ai-status">KI ist deaktiviert. Aktiviere sie in den Einstellungen.</div>
+        <div id="ai-tips"></div>
+      </div>
+
+      <div class="preview" id="preview"></div>
+    </section>
+  </main>
+
+  <dialog id="export-dialog" class="dialog">
+    <div class="dialog-body">
+      <h3>Anonymisierung prüfen</h3>
+      <p>Bitte prüfe, ob IP-Adressen, Kundennamen, Passwörter und interne Systeme anonymisiert sind.</p>
+      <div class="tip-box" id="export-warnings"></div>
+      <label class="small"><input type="checkbox" id="anon-confirm" /> Ich habe alle sensiblen Daten anonymisiert.</label>
+    </div>
+    <footer>
+      <button id="cancel-export" class="ghost">Abbrechen</button>
+      <button id="confirm-export" class="primary">Weiter mit Export</button>
+    </footer>
+  </dialog>
+
+  <dialog id="settings-dialog" class="dialog">
+    <div class="dialog-body">
+      <h3>Einstellungen</h3>
+      <div class="field">
+        <label for="ai-enabled">KI-Assistenz</label>
+        <select id="ai-enabled">
+          <option value="off">Deaktiviert</option>
+          <option value="on">Aktiviert (BYO-API-Key)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="ai-provider">Provider</label>
+        <select id="ai-provider">
+          <option value="gemini">Gemini</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="ai-model">Model</label>
+        <input id="ai-model" type="text" placeholder="gemini-1.5-flash" />
+      </div>
+      <div class="field">
+        <label for="ai-endpoint">Endpoint / Base URL</label>
+        <input id="ai-endpoint" type="text" placeholder="https://generativelanguage.googleapis.com/v1beta/models" />
+      </div>
+      <div class="field">
+        <label for="ai-key">API-Key</label>
+        <input id="ai-key" type="password" placeholder="Dein Key" />
+      </div>
+      <label class="small"><input type="checkbox" id="ai-optin" /> Ich stimme zu, dass Inhalte an den KI-Dienst gesendet werden.</label>
+    </div>
+    <footer>
+      <button id="close-settings" class="ghost">Schließen</button>
+      <button id="save-settings" class="primary">Speichern</button>
+    </footer>
+  </dialog>
+
+  <dialog id="backups-dialog" class="dialog">
+    <div class="dialog-body">
+      <h3>Backups (lokal)</h3>
+      <p class="small">Diese Sicherungen liegen nur in deinem Browser (IndexedDB). Wiederherstellen ueberschreibt den aktuellen Stand.</p>
+      <div id="backups-list" class="backup-list"></div>
+    </div>
+    <footer>
+      <button id="close-backups" class="ghost">Schliessen</button>
+    </footer>
+  </dialog>
+
+  <input type="file" id="import-file" accept="application/json" hidden />
+  <input type="file" id="image-upload" accept="image/*" hidden />
+
+  <script src="vendor/localforage.min.js"></script>
+  <script src="vendor/docx.umd.js"></script>
+  <script src="vendor/FileSaver.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+
+
+
+
+
+
