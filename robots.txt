@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://stixx8.github.io/ihk-doku-wizard/sitemap.xml
